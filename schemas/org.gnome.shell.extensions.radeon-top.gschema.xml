@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.radeon-top"
+          path="/org/gnome/shell/extensions/radeon-top/">
+    <key name="update-interval" type="i">
+      <default>2</default>
+      <range min="1" max="10"/>
+      <summary>Polling interval in seconds</summary>
+      <description>How often to read sysfs/procfs counters.</description>
+    </key>
+    <key name="show-per-core" type="b">
+      <default>false</default>
+      <summary>Show per-core CPU bars in dropdown</summary>
+      <description>Add one row per logical CPU to the dropdown menu.</description>
+    </key>
+    <key name="show-temps" type="b">
+      <default>true</default>
+      <summary>Show GPU temperatures in dropdown</summary>
+      <description>Display edge, junction, and memory temps.</description>
+    </key>
+    <key name="show-fan" type="b">
+      <default>true</default>
+      <summary>Show GPU fan RPM in dropdown</summary>
+      <description>Display the fan1 RPM reading when available.</description>
+    </key>
+  </schema>
+</schemalist>
