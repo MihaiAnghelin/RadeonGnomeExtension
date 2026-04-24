@@ -33,5 +33,11 @@
       <summary>Topbar position</summary>
       <description>Which section of the GNOME Shell topbar to dock the indicator in.</description>
     </key>
+    <key name="position-index" type="i">
+      <default>0</default>
+      <range min="0" max="20"/>
+      <summary>Index within the chosen topbar box</summary>
+      <description>0 means closest to the edge (left edge for the left/center box, right edge for the right box). Higher numbers push the indicator further toward the center.</description>
+    </key>
   </schema>
 </schemalist>

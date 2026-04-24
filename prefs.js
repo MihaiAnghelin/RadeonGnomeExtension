@@ -41,6 +41,16 @@ export default class RadeonTopPrefs extends ExtensionPreferences {
         positionRow.connect('destroy', () => settings.disconnect(positionHandler));
         general.add(positionRow);
 
+        const indexRow = new Adw.SpinRow({
+            title: 'Position index',
+            subtitle: '0 = closest to the edge; higher = toward center',
+            adjustment: new Gtk.Adjustment({
+                lower: 0, upper: 20, step_increment: 1, page_increment: 1,
+            }),
+        });
+        settings.bind('position-index', indexRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        general.add(indexRow);
+
         const display = new Adw.PreferencesGroup({ title: 'Dropdown display' });
         page.add(display);
 

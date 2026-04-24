@@ -25,13 +25,15 @@ export default class RadeonTopExtension extends Extension {
         Main.panel.addToStatusArea(
             'radeon-top',
             this._indicator,
-            0,
+            this._settings.get_int('position-index'),
             this._settings.get_string('position')
         );
 
-        this._positionHandlerId = this._settings.connect('changed::position', () => {
-            this._movePosition();
-        });
+        this._positionHandlerIds = [];
+        for (const key of ['position', 'position-index']) {
+            const id = this._settings.connect(`changed::${key}`, () => this._movePosition());
+            this._positionHandlerIds.push(id);
+        }
     }
 
     _movePosition() {
@@ -42,17 +44,18 @@ export default class RadeonTopExtension extends Extension {
             right: Main.panel._rightBox,
         };
         const target = boxes[this._settings.get_string('position')] ?? boxes.left;
+        const index = this._settings.get_int('position-index');
         const container = this._indicator.container;
         const parent = container.get_parent();
-        if (parent === target) return;
         if (parent) parent.remove_child(container);
-        target.insert_child_at_index(container, 0);
+        const clamped = Math.min(index, target.get_n_children());
+        target.insert_child_at_index(container, clamped);
     }
 
     disable() {
-        if (this._positionHandlerId && this._settings) {
-            this._settings.disconnect(this._positionHandlerId);
-            this._positionHandlerId = null;
+        if (this._positionHandlerIds && this._settings) {
+            for (const id of this._positionHandlerIds) this._settings.disconnect(id);
+            this._positionHandlerIds = null;
         }
         if (this._indicator) {
             this._indicator.destroy();
