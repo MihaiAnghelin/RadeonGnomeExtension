@@ -23,5 +23,15 @@
       <summary>Show GPU fan RPM in dropdown</summary>
       <description>Display the fan1 RPM reading when available.</description>
     </key>
+    <key name="position" type="s">
+      <choices>
+        <choice value="left"/>
+        <choice value="center"/>
+        <choice value="right"/>
+      </choices>
+      <default>'left'</default>
+      <summary>Topbar position</summary>
+      <description>Which section of the GNOME Shell topbar to dock the indicator in.</description>
+    </key>
   </schema>
 </schemalist>

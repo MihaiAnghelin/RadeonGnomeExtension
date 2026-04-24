@@ -22,6 +22,25 @@ export default class RadeonTopPrefs extends ExtensionPreferences {
         settings.bind('update-interval', interval, 'value', Gio.SettingsBindFlags.DEFAULT);
         general.add(interval);
 
+        const positionValues = ['left', 'center', 'right'];
+        const positionModel = new Gtk.StringList();
+        for (const label of ['Left', 'Center', 'Right']) positionModel.append(label);
+        const positionRow = new Adw.ComboRow({
+            title: 'Topbar position',
+            model: positionModel,
+            selected: Math.max(0, positionValues.indexOf(settings.get_string('position'))),
+        });
+        positionRow.connect('notify::selected', () => {
+            const next = positionValues[positionRow.selected];
+            if (settings.get_string('position') !== next) settings.set_string('position', next);
+        });
+        const positionHandler = settings.connect('changed::position', () => {
+            const idx = positionValues.indexOf(settings.get_string('position'));
+            if (idx >= 0 && idx !== positionRow.selected) positionRow.selected = idx;
+        });
+        positionRow.connect('destroy', () => settings.disconnect(positionHandler));
+        general.add(positionRow);
+
         const display = new Adw.PreferencesGroup({ title: 'Dropdown display' });
         page.add(display);
 
