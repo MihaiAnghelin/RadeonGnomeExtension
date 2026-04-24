@@ -2,8 +2,9 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import { topbar } from './formatters.js';
+import { bytes, temp, topbar } from './formatters.js';
 import { readText, listDir, timeoutAddSeconds, sourceRemove } from './gio.js';
 import { createReader as createCpuReader } from './sources/cpu.js';
 import { createReader as createMemReader } from './sources/memory.js';
@@ -33,13 +34,63 @@ class RadeonIndicator extends PanelMenu.Button {
             findHwmonDir: (cp) => findHwmonDir(fs, cp),
         });
 
+        this._menuRows = {};
+        this._buildMenu();
+
         this._timerId = null;
         this._startTimer();
 
-        this._settingsHandlerId = this._settings.connect(
-            'changed::update-interval',
-            () => this._startTimer()
-        );
+        this._settingsHandlerIds = [];
+        for (const key of ['update-interval', 'show-per-core', 'show-temps', 'show-fan']) {
+            const id = this._settings.connect(`changed::${key}`, () => {
+                if (key === 'update-interval') this._startTimer();
+                else this._buildMenu();
+            });
+            this._settingsHandlerIds.push(id);
+        }
+    }
+
+    _buildMenu() {
+        this.menu.removeAll();
+        this._menuRows = {};
+
+        this._menuRows.cpu = this._addRow('CPU', '--');
+        this._menuRows.mem = this._addRow('RAM', '--');
+        this._menuRows.gpu = this._addRow('GPU', '--');
+        this._menuRows.vram = this._addRow('VRAM', '--');
+
+        if (this._settings.get_boolean('show-per-core')) {
+            this._menuRows.cores = [];
+            // Rows grow on first tick as per-core counts are discovered
+        }
+
+        if (this._settings.get_boolean('show-temps')) {
+            this._menuRows.tempEdge = this._addRow('Temp edge', '--');
+            this._menuRows.tempJunction = this._addRow('Temp junction', '--');
+            this._menuRows.tempMemory = this._addRow('Temp memory', '--');
+        }
+
+        if (this._settings.get_boolean('show-fan')) {
+            this._menuRows.fan = this._addRow('Fan', '--');
+        }
+    }
+
+    _addRow(label, value) {
+        const item = new PopupMenu.PopupMenuItem('', { reactive: false });
+        item.add_style_class_name('radeon-top-menu-row');
+        item.label.set_text(label);
+        const valueSt = new St.Label({
+            text: value,
+            x_align: Clutter.ActorAlign.END,
+            x_expand: true,
+        });
+        item.add_child(valueSt);
+        this.menu.addMenuItem(item);
+        return { item, valueSt };
+    }
+
+    _setRow(row, text) {
+        if (row) row.valueSt.set_text(text);
     }
 
     _startTimer() {
@@ -53,6 +104,38 @@ class RadeonIndicator extends PanelMenu.Button {
     _tick() {
         const snap = this._snapshot();
         this._label.set_text(topbar(snap));
+        this._renderMenu(snap);
+    }
+
+    _renderMenu(snap) {
+        this._setRow(this._menuRows.cpu, `${fmtPct(snap.cpu.percent)}%`);
+        this._setRow(
+            this._menuRows.mem,
+            `${bytes(snap.mem.usedBytes)} / ${bytes(snap.mem.totalBytes)} (${fmtPct(snap.mem.percent)}%)`
+        );
+        this._setRow(this._menuRows.gpu, `${fmtPct(snap.gpu.busyPercent)}%`);
+        this._setRow(
+            this._menuRows.vram,
+            `${bytes(snap.gpu.vramUsed)} / ${bytes(snap.gpu.vramTotal)} (${fmtPct(snap.gpu.vramPercent)}%)`
+        );
+
+        if (this._menuRows.cores) {
+            while (this._menuRows.cores.length < snap.cpu.perCore.length) {
+                const i = this._menuRows.cores.length;
+                this._menuRows.cores.push(this._addRow(`CPU${i}`, '--'));
+            }
+            snap.cpu.perCore.forEach((p, i) => {
+                this._setRow(this._menuRows.cores[i], `${fmtPct(p)}%`);
+            });
+        }
+
+        this._setRow(this._menuRows.tempEdge, temp(snap.gpu.temps.edge));
+        this._setRow(this._menuRows.tempJunction, temp(snap.gpu.temps.junction));
+        this._setRow(this._menuRows.tempMemory, temp(snap.gpu.temps.memory));
+        this._setRow(
+            this._menuRows.fan,
+            snap.gpu.fanRpm === null ? '--' : `${snap.gpu.fanRpm} RPM`
+        );
     }
 
     _snapshot() {
@@ -70,9 +153,9 @@ class RadeonIndicator extends PanelMenu.Button {
     destroy() {
         sourceRemove(this._timerId);
         this._timerId = null;
-        if (this._settingsHandlerId) {
-            this._settings.disconnect(this._settingsHandlerId);
-            this._settingsHandlerId = null;
+        if (this._settingsHandlerIds) {
+            for (const id of this._settingsHandlerIds) this._settings.disconnect(id);
+            this._settingsHandlerIds = null;
         }
         super.destroy();
     }
@@ -81,4 +164,8 @@ class RadeonIndicator extends PanelMenu.Button {
 function safe(fn, fallback) {
     try { return fn(); }
     catch { return fallback; }
+}
+
+function fmtPct(n) {
+    return n === null || n === undefined ? '--' : Math.round(n);
 }
