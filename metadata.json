@@ -1,0 +1,8 @@
+{
+  "uuid": "radeon-top@mihaianghelin.ro",
+  "name": "Radeon Top",
+  "description": "Topbar indicator for CPU, RAM, AMD GPU, and VRAM usage sourced from sysfs/procfs.",
+  "shell-version": ["48"],
+  "url": "https://github.com/mihaianghelin/RadeonGnomeExtension",
+  "settings-schema": "org.gnome.shell.extensions.radeon-top"
+}

@@ -1,0 +1,4 @@
+node_modules/
+schemas/gschemas.compiled
+*.swp
+.DS_Store
