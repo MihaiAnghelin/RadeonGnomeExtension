@@ -46,8 +46,9 @@ class RadeonIndicator extends PanelMenu.Button {
         for (const key of ['update-interval', 'show-per-core', 'show-temps', 'show-fan', 'topbar-format', 'font-size']) {
             const id = this._settings.connect(`changed::${key}`, () => {
                 if (key === 'update-interval') this._startTimer();
-                else if (key === 'topbar-format') this._tick();
-                else if (key === 'font-size') this._applyFontSize();
+                else if (key === 'topbar-format') {
+                    if (this._lastSnap) this._renderLabel(this._lastSnap);
+                } else if (key === 'font-size') this._applyFontSize();
                 else this._buildMenu();
             });
             this._settingsHandlerIds.push(id);
@@ -119,8 +120,13 @@ class RadeonIndicator extends PanelMenu.Button {
 
     _tick() {
         const snap = this._snapshot();
-        this._label.set_text(topbar(snap, this._settings.get_string('topbar-format')));
+        this._lastSnap = snap;
+        this._renderLabel(snap);
         this._renderMenu(snap);
+    }
+
+    _renderLabel(snap) {
+        this._label.set_text(topbar(snap, this._settings.get_string('topbar-format')));
     }
 
     _renderMenu(snap) {
@@ -173,6 +179,8 @@ class RadeonIndicator extends PanelMenu.Button {
             for (const id of this._settingsHandlerIds) this._settings.disconnect(id);
             this._settingsHandlerIds = null;
         }
+        this._openPreferences = null;
+        this._lastSnap = null;
         super.destroy();
     }
 });

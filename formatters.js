@@ -27,9 +27,9 @@ const PLACEHOLDERS = {
     vram_used: (s) => bytes(s.gpu.vramUsed),
     vram_total: (s) => bytes(s.gpu.vramTotal),
     vram_pct: (s) => `${pct(s.gpu.vramPercent)}`,
-    gpu_temp_edge: (s) => temp(s.gpu.temps.edge),
-    gpu_temp_junction: (s) => temp(s.gpu.temps.junction),
-    gpu_temp_memory: (s) => temp(s.gpu.temps.memory),
+    gpu_temp_edge: (s) => temp(s.gpu.temps?.edge),
+    gpu_temp_junction: (s) => temp(s.gpu.temps?.junction),
+    gpu_temp_memory: (s) => temp(s.gpu.temps?.memory),
     fan_rpm: (s) => (s.gpu.fanRpm === null || s.gpu.fanRpm === undefined ? '--' : `${s.gpu.fanRpm}`),
 };
 

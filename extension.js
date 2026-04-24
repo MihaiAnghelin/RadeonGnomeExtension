@@ -38,6 +38,8 @@ export default class RadeonTopExtension extends Extension {
 
     _movePosition() {
         if (!this._indicator) return;
+        // Relies on Main.panel._{left,center,right}Box private API — stable across
+        // GNOME 42..48 but worth reviewing when bumping shell-version.
         const boxes = {
             left: Main.panel._leftBox,
             center: Main.panel._centerBox,
