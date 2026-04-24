@@ -25,3 +25,42 @@ test('bytes handles zero', () => {
 test('bytes handles null as --', () => {
     assert.equal(bytes(null), '--');
 });
+
+import { temp, topbar } from '../formatters.js';
+
+test('temp converts millideg to degC with suffix', () => {
+    assert.equal(temp(45000), '45°C');
+});
+
+test('temp rounds to nearest integer', () => {
+    assert.equal(temp(45499), '45°C');
+    assert.equal(temp(45500), '46°C');
+});
+
+test('temp returns -- for null', () => {
+    assert.equal(temp(null), '--');
+});
+
+test('topbar renders full snapshot', () => {
+    const snap = {
+        cpu: { percent: 23 },
+        mem: { usedBytes: 8.2 * 1024 ** 3, totalBytes: 12.6 * 1024 ** 3, percent: 65 },
+        gpu: { busyPercent: 42, vramUsed: 11.4 * 1024 ** 3, vramTotal: 12.6 * 1024 ** 3, vramPercent: 90 },
+    };
+    assert.equal(
+        topbar(snap),
+        'CPU 23% RAM 8.2G/65% │ GPU 42% VRAM 11.4G/90%'
+    );
+});
+
+test('topbar renders -- for missing fields', () => {
+    const snap = {
+        cpu: { percent: null },
+        mem: { usedBytes: null, totalBytes: null, percent: null },
+        gpu: { busyPercent: null, vramUsed: null, vramTotal: null, vramPercent: null },
+    };
+    assert.equal(
+        topbar(snap),
+        'CPU --% RAM --/--% │ GPU --% VRAM --/--%'
+    );
+});
