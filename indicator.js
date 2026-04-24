@@ -42,9 +42,10 @@ class RadeonIndicator extends PanelMenu.Button {
         this._startTimer();
 
         this._settingsHandlerIds = [];
-        for (const key of ['update-interval', 'show-per-core', 'show-temps', 'show-fan']) {
+        for (const key of ['update-interval', 'show-per-core', 'show-temps', 'show-fan', 'topbar-format']) {
             const id = this._settings.connect(`changed::${key}`, () => {
                 if (key === 'update-interval') this._startTimer();
+                else if (key === 'topbar-format') this._tick();
                 else this._buildMenu();
             });
             this._settingsHandlerIds.push(id);
@@ -111,7 +112,7 @@ class RadeonIndicator extends PanelMenu.Button {
 
     _tick() {
         const snap = this._snapshot();
-        this._label.set_text(topbar(snap));
+        this._label.set_text(topbar(snap, this._settings.get_string('topbar-format')));
         this._renderMenu(snap);
     }
 

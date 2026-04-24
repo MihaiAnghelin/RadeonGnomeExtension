@@ -64,3 +64,45 @@ test('topbar renders -- for missing fields', () => {
         'CPU --% RAM --/--% │ GPU --% VRAM --/--%'
     );
 });
+
+test('topbar renders a custom template', () => {
+    const snap = {
+        cpu: { percent: 12 },
+        mem: { usedBytes: 2 * 1024 ** 3, totalBytes: 8 * 1024 ** 3, percent: 25 },
+        gpu: {
+            busyPercent: 7, vramUsed: 1024 ** 3, vramTotal: 4 * 1024 ** 3, vramPercent: 25,
+            temps: { edge: 40000, junction: 45000, memory: 38000 }, fanRpm: 1500,
+        },
+    };
+    assert.equal(
+        topbar(snap, 'GPU {gpu_pct}% @{gpu_temp_junction} fan {fan_rpm}'),
+        'GPU 7% @45°C fan 1500'
+    );
+});
+
+test('topbar leaves unknown placeholders untouched', () => {
+    const snap = {
+        cpu: { percent: 10 },
+        mem: { usedBytes: 0, totalBytes: 0, percent: 0 },
+        gpu: {
+            busyPercent: 0, vramUsed: 0, vramTotal: 0, vramPercent: 0,
+            temps: { edge: null, junction: null, memory: null }, fanRpm: null,
+        },
+    };
+    assert.equal(
+        topbar(snap, 'CPU {cpu_pct}% foo {nonexistent} bar'),
+        'CPU 10% foo {nonexistent} bar'
+    );
+});
+
+test('topbar falls back to default template when template is empty', () => {
+    const snap = {
+        cpu: { percent: 1 },
+        mem: { usedBytes: 1024 ** 3, totalBytes: 2 * 1024 ** 3, percent: 50 },
+        gpu: { busyPercent: 2, vramUsed: 1024 ** 3, vramTotal: 2 * 1024 ** 3, vramPercent: 50 },
+    };
+    assert.equal(
+        topbar(snap, ''),
+        'CPU 1% RAM 1.0G/50% │ GPU 2% VRAM 1.0G/50%'
+    );
+});

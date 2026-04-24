@@ -15,12 +15,30 @@ function pct(n) {
     return n === null || n === undefined ? '--' : Math.round(n);
 }
 
-export function topbar(snap) {
-    const cpu = pct(snap.cpu.percent);
-    const ramUsed = bytes(snap.mem.usedBytes);
-    const ramPct = pct(snap.mem.percent);
-    const gpu = pct(snap.gpu.busyPercent);
-    const vramUsed = bytes(snap.gpu.vramUsed);
-    const vramPct = pct(snap.gpu.vramPercent);
-    return `CPU ${cpu}% RAM ${ramUsed}/${ramPct}% │ GPU ${gpu}% VRAM ${vramUsed}/${vramPct}%`;
+export const DEFAULT_TOPBAR_TEMPLATE =
+    'CPU {cpu_pct}% RAM {ram_used}/{ram_pct}% │ GPU {gpu_pct}% VRAM {vram_used}/{vram_pct}%';
+
+const PLACEHOLDERS = {
+    cpu_pct: (s) => `${pct(s.cpu.percent)}`,
+    ram_used: (s) => bytes(s.mem.usedBytes),
+    ram_total: (s) => bytes(s.mem.totalBytes),
+    ram_pct: (s) => `${pct(s.mem.percent)}`,
+    gpu_pct: (s) => `${pct(s.gpu.busyPercent)}`,
+    vram_used: (s) => bytes(s.gpu.vramUsed),
+    vram_total: (s) => bytes(s.gpu.vramTotal),
+    vram_pct: (s) => `${pct(s.gpu.vramPercent)}`,
+    gpu_temp_edge: (s) => temp(s.gpu.temps.edge),
+    gpu_temp_junction: (s) => temp(s.gpu.temps.junction),
+    gpu_temp_memory: (s) => temp(s.gpu.temps.memory),
+    fan_rpm: (s) => (s.gpu.fanRpm === null || s.gpu.fanRpm === undefined ? '--' : `${s.gpu.fanRpm}`),
+};
+
+export const TOPBAR_PLACEHOLDERS = Object.keys(PLACEHOLDERS);
+
+export function topbar(snap, template) {
+    const tpl = template && template.length > 0 ? template : DEFAULT_TOPBAR_TEMPLATE;
+    return tpl.replace(/\{(\w+)\}/g, (match, key) => {
+        const fn = PLACEHOLDERS[key];
+        return fn ? fn(snap) : match;
+    });
 }

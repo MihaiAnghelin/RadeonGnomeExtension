@@ -39,5 +39,10 @@
       <summary>Index within the chosen topbar box</summary>
       <description>0 means closest to the edge (left edge for the left/center box, right edge for the right box). Higher numbers push the indicator further toward the center.</description>
     </key>
+    <key name="topbar-format" type="s">
+      <default>'CPU {cpu_pct}% RAM {ram_used}/{ram_pct}% │ GPU {gpu_pct}% VRAM {vram_used}/{vram_pct}%'</default>
+      <summary>Topbar label template</summary>
+      <description>Template string rendered into the topbar label. Placeholders: {cpu_pct}, {ram_used}, {ram_total}, {ram_pct}, {gpu_pct}, {vram_used}, {vram_total}, {vram_pct}, {gpu_temp_edge}, {gpu_temp_junction}, {gpu_temp_memory}, {fan_rpm}. Null values render as --.</description>
+    </key>
   </schema>
 </schemalist>

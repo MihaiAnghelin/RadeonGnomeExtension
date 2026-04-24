@@ -51,6 +51,24 @@ export default class RadeonTopPrefs extends ExtensionPreferences {
         settings.bind('position-index', indexRow, 'value', Gio.SettingsBindFlags.DEFAULT);
         general.add(indexRow);
 
+        const format = new Adw.PreferencesGroup({
+            title: 'Topbar format',
+            description: 'Placeholders: {cpu_pct}, {ram_used}, {ram_total}, {ram_pct}, {gpu_pct}, {vram_used}, {vram_total}, {vram_pct}, {gpu_temp_edge}, {gpu_temp_junction}, {gpu_temp_memory}, {fan_rpm}. Null values render as --. Leave empty to use the default.',
+        });
+        page.add(format);
+
+        const formatRow = new Adw.EntryRow({ title: 'Template' });
+        settings.bind('topbar-format', formatRow, 'text', Gio.SettingsBindFlags.DEFAULT);
+        format.add(formatRow);
+
+        const resetRow = new Adw.ActionRow({
+            title: 'Reset to default',
+            subtitle: 'CPU {cpu_pct}% RAM {ram_used}/{ram_pct}% │ GPU {gpu_pct}% VRAM {vram_used}/{vram_pct}%',
+            activatable: true,
+        });
+        resetRow.connect('activated', () => settings.reset('topbar-format'));
+        format.add(resetRow);
+
         const display = new Adw.PreferencesGroup({ title: 'Dropdown display' });
         page.add(display);
 
