@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parse } from '../sources/cpu.js';
+import { parse, createReader } from '../sources/cpu.js';
 
 const a = readFileSync('tests/fixtures/proc_stat_a.txt', 'utf8');
 const b = readFileSync('tests/fixtures/proc_stat_b.txt', 'utf8');
@@ -32,4 +32,13 @@ test('parse skips malformed lines without throwing', () => {
     const garbage = 'not-a-cpu-line\n' + a;
     const result = parse(garbage, null);
     assert.equal(result.next.cores.length, 4);
+});
+
+test('createReader accepts a file-reader function and returns a stateful read', () => {
+    const queue = [a, b];
+    const reader = createReader({ readText: () => queue.shift() });
+    const first = reader.read();
+    assert.equal(first.percent, 0);
+    const second = reader.read();
+    assert.equal(second.percent, 20);
 });

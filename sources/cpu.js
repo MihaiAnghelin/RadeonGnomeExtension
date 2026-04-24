@@ -49,3 +49,15 @@ export function parse(text, prev) {
     });
     return { next: curr, percent, perCore };
 }
+
+export function createReader({ readText }) {
+    let prev = null;
+    return {
+        read() {
+            const text = readText('/proc/stat');
+            const { next, percent, perCore } = parse(text, prev);
+            prev = next;
+            return { percent, perCore };
+        },
+    };
+}
