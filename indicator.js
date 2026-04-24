@@ -13,11 +13,12 @@ import { findHwmonDir } from './sources/cardDetect.js';
 
 export const RadeonIndicator = GObject.registerClass(
 class RadeonIndicator extends PanelMenu.Button {
-    _init(settings, cardPath) {
+    _init(settings, cardPath, openPreferences) {
         super._init(0.0, 'Radeon Top');
 
         this._settings = settings;
         this._cardPath = cardPath;
+        this._openPreferences = openPreferences;
 
         this._label = new St.Label({
             text: 'CPU --% RAM --/--% │ GPU --% VRAM --/--%',
@@ -73,6 +74,13 @@ class RadeonIndicator extends PanelMenu.Button {
         if (this._settings.get_boolean('show-fan')) {
             this._menuRows.fan = this._addRow('Fan', '--');
         }
+
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        const prefsItem = new PopupMenu.PopupMenuItem('Preferences');
+        prefsItem.connect('activate', () => {
+            if (this._openPreferences) this._openPreferences();
+        });
+        this.menu.addMenuItem(prefsItem);
     }
 
     _addRow(label, value) {

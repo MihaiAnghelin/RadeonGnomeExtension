@@ -17,7 +17,11 @@ export default class RadeonTopExtension extends Extension {
             return;
         }
 
-        this._indicator = new RadeonIndicator(this._settings, cardPath);
+        this._indicator = new RadeonIndicator(
+            this._settings,
+            cardPath,
+            () => this.openPreferences()
+        );
         Main.panel.addToStatusArea('radeon-top', this._indicator, 0, 'right');
     }
 
