@@ -51,6 +51,16 @@ export default class RadeonTopPrefs extends ExtensionPreferences {
         settings.bind('position-index', indexRow, 'value', Gio.SettingsBindFlags.DEFAULT);
         general.add(indexRow);
 
+        const fontSizeRow = new Adw.SpinRow({
+            title: 'Font size',
+            subtitle: '0 inherits the GNOME Shell topbar size; 6–32 set an explicit point size',
+            adjustment: new Gtk.Adjustment({
+                lower: 0, upper: 32, step_increment: 1, page_increment: 2,
+            }),
+        });
+        settings.bind('font-size', fontSizeRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        general.add(fontSizeRow);
+
         const format = new Adw.PreferencesGroup({
             title: 'Topbar format',
             description: 'Placeholders: {cpu_pct}, {ram_used}, {ram_total}, {ram_pct}, {gpu_pct}, {vram_used}, {vram_total}, {vram_pct}, {gpu_temp_edge}, {gpu_temp_junction}, {gpu_temp_memory}, {fan_rpm}. Null values render as --. Leave empty to use the default.',

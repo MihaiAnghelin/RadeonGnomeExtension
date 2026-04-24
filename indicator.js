@@ -37,19 +37,26 @@ class RadeonIndicator extends PanelMenu.Button {
 
         this._menuRows = {};
         this._buildMenu();
+        this._applyFontSize();
 
         this._timerId = null;
         this._startTimer();
 
         this._settingsHandlerIds = [];
-        for (const key of ['update-interval', 'show-per-core', 'show-temps', 'show-fan', 'topbar-format']) {
+        for (const key of ['update-interval', 'show-per-core', 'show-temps', 'show-fan', 'topbar-format', 'font-size']) {
             const id = this._settings.connect(`changed::${key}`, () => {
                 if (key === 'update-interval') this._startTimer();
                 else if (key === 'topbar-format') this._tick();
+                else if (key === 'font-size') this._applyFontSize();
                 else this._buildMenu();
             });
             this._settingsHandlerIds.push(id);
         }
+    }
+
+    _applyFontSize() {
+        const size = this._settings.get_int('font-size');
+        this._label.set_style(size > 0 ? `font-size: ${size}pt;` : null);
     }
 
     _buildMenu() {
